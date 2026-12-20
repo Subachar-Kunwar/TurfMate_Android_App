@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.example.turfmate.repo.UserRepoImpl
 import com.example.turfmate.ui.theme.TurfMateTheme
 import com.example.turfmate.viewmodel.UserViewModel
+import androidx.compose.ui.tooling.preview.Preview
 
 class LoginActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +36,27 @@ fun LoginBody() {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
 
+    LoginContent(
+        email, password, { email = it }, { password = it },
+        onLogin = {
+            userViewModel.login(email, password) { ok, message ->
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                if (ok) context.startActivity(
+                    Intent(context, DashboardActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                )
+            }
+        },
+        onRegister = { context.startActivity(Intent(context, RegistrationActivity::class.java)) }
+    )
+}
+
+@Composable
+fun LoginContent(
+    email: String, password: String,
+    onEmailChange: (String) -> Unit, onPasswordChange: (String) -> Unit,
+    onLogin: () -> Unit, onRegister: () -> Unit
+) {
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
@@ -42,20 +64,16 @@ fun LoginBody() {
         ) {
             Brand()
             Text("Welcome back", style = MaterialTheme.typography.headlineSmall)
-            Field(email, { email = it }, "Email")
-            Field(password, { password = it }, "Password", secret = true)
-            Button({
-                userViewModel.login(email, password) { ok, message ->
-                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                    if (ok) context.startActivity(
-                        Intent(context, DashboardActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    )
-                }
-            }, Modifier.fillMaxWidth()) { Text("Log In") }
-            TextButton({ context.startActivity(Intent(context, RegistrationActivity::class.java)) }) {
-                Text("New here? Create an account")
-            }
+            Field(email, onEmailChange, "Email")
+            Field(password, onPasswordChange, "Password", secret = true)
+            Button(onLogin, Modifier.fillMaxWidth()) { Text("Log In") }
+            TextButton(onRegister) { Text("New here? Create an account") }
         }
     }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun LoginPreview() {
+    TurfMateTheme { LoginContent("", "", {}, {}, {}, {}) }
 }
