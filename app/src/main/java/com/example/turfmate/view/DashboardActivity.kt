@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.example.turfmate.repo.UserRepoImpl
 import com.example.turfmate.ui.theme.TurfMateTheme
 import com.example.turfmate.viewmodel.UserViewModel
+import androidx.compose.ui.tooling.preview.Preview
 
 class DashboardActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,6 +33,11 @@ fun DashboardBody() {
             role = user?.role ?: ""
         }
     }
+    DashboardContent(name, role)
+}
+
+@Composable
+fun DashboardContent(name: String, role: String) {
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -46,6 +52,12 @@ fun DashboardBody() {
             Section("Payment Health", "Rs. 1,200 collected", "Rs. 600 pending", "Rs. 0 overdue")
         }
     }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun DashboardPreview() {
+    TurfMateTheme { DashboardContent("Subs", "organizer") }
 }
 
 @Composable
