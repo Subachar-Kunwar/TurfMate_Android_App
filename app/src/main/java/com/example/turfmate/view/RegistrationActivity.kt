@@ -20,6 +20,7 @@ import com.example.turfmate.model.UserModel
 import com.example.turfmate.repo.UserRepoImpl
 import com.example.turfmate.ui.theme.TurfMateTheme
 import com.example.turfmate.viewmodel.UserViewModel
+import androidx.compose.ui.tooling.preview.Preview
 
 class RegistrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +41,26 @@ fun RegistrationBody() {
     var confirm by rememberSaveable { mutableStateOf("") }
     var agreed by rememberSaveable { mutableStateOf(false) }
 
+    RegistrationContent(
+        role, name, email, password, confirm, agreed,
+        { role = it }, { name = it }, { email = it }, { password = it }, { confirm = it }, { agreed = it },
+        onSubmit = {
+            userViewModel.register(UserModel(name = name.trim(), email = email.trim(), role = role), password, confirm) { ok, message ->
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                if (ok) (context as Activity).finish()
+            }
+        },
+        onBack = { (context as Activity).finish() }
+    )
+}
+
+@Composable
+fun RegistrationContent(
+    role: String, name: String, email: String, password: String, confirm: String, agreed: Boolean,
+    onRole: (String) -> Unit, onName: (String) -> Unit, onEmail: (String) -> Unit,
+    onPassword: (String) -> Unit, onConfirm: (String) -> Unit, onAgree: (Boolean) -> Unit,
+    onSubmit: () -> Unit, onBack: () -> Unit
+) {
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
@@ -47,22 +68,23 @@ fun RegistrationBody() {
         ) {
             Brand()
             Text("Create your account", style = MaterialTheme.typography.headlineSmall)
-            RolePicker(role) { role = it }
-            Field(name, { name = it }, "Full Name")
-            Field(email, { email = it }, "Email")
-            Field(password, { password = it }, "Password", secret = true)
-            Field(confirm, { confirm = it }, "Confirm Password", secret = true)
+            RolePicker(role, onRole)
+            Field(name, onName, "Full Name")
+            Field(email, onEmail, "Email")
+            Field(password, onPassword, "Password", secret = true)
+            Field(confirm, onConfirm, "Confirm Password", secret = true)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(agreed, { agreed = it })
+                Checkbox(agreed, onAgree)
                 Text("I agree to the Terms & Privacy Policy")
             }
-            Button({
-                userViewModel.register(UserModel(name = name.trim(), email = email.trim(), role = role), password, confirm) { ok, message ->
-                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                    if (ok) (context as Activity).finish()
-                }
-            }, Modifier.fillMaxWidth(), enabled = agreed) { Text("Create Account") }
-            TextButton({ (context as Activity).finish() }) { Text("Already have an account? Log in") }
+            Button(onSubmit, Modifier.fillMaxWidth(), enabled = agreed) { Text("Create Account") }
+            TextButton(onBack) { Text("Already have an account? Log in") }
         }
     }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun RegistrationPreview() {
+    TurfMateTheme { RegistrationContent("player", "", "", "", "", true, {}, {}, {}, {}, {}, {}, {}, {}) }
 }
