@@ -13,5 +13,6 @@
         <activity android:name=".view.LoginActivity" />
         <activity android:name=".view.RegistrationActivity" />
         <activity android:name=".view.DashboardActivity" />
+        <activity android:name=".view.CreateGameActivity" />
     </application>
 </manifest>
