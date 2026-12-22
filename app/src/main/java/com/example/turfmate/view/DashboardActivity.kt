@@ -1,5 +1,6 @@
 package com.example.turfmate.view
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,7 +46,8 @@ fun DashboardBody() {
             role = user?.role ?: ""
         }
     }
-    DashboardContent(name, role)
+    val context = LocalContext.current
+    DashboardContent(name, role) { context.startActivity(Intent(context, CreateGameActivity::class.java)) }
 }
 
 private val Players = listOf("RT", "ST", "BK", "HD", "AN", "DP", "KR", "NB", "PR", "SN", "--", "--")
@@ -57,7 +60,7 @@ private val Activity = listOf(
 )
 
 @Composable
-fun DashboardContent(name: String, role: String) {
+fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}) {
     val canManage = role == "organizer" || role == "admin"
     val initials = name.split(" ").take(2).mapNotNull { it.firstOrNull() }.joinToString("").uppercase()
     Scaffold { padding ->
@@ -73,6 +76,7 @@ fun DashboardContent(name: String, role: String) {
                 Circle(36, PitchGreen) { Text(initials.ifEmpty { "?" }, color = Color.White, fontWeight = FontWeight.Bold) }
             }
             Text("Hi, $name · ${role.replaceFirstChar { it.uppercase() }}", style = MaterialTheme.typography.titleMedium)
+            if (canManage) Button(onCreateGame, Modifier.fillMaxWidth()) { Text("Create Game") }
 
             Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(PitchDeep).padding(20.dp), Arrangement.spacedBy(10.dp)) {
                 Text("NEXT MATCH", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
