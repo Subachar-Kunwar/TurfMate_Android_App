@@ -1,28 +1,30 @@
-package com.example.turfmate.viewmodel
+package com.example.turfmate.repo
 
-import androidx.lifecycle.ViewModel
 import com.example.turfmate.model.GameModel
-import com.example.turfmate.repo.GameRepo
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 
-class GameViewModel(val gameRepo: GameRepo) : ViewModel() {
+// Firebase Realtime Database implementation of GameRepo, storing games under "games".
+class GameRepoImpl : GameRepo {
+    private val ref = FirebaseDatabase.getInstance().getReference("games")
 
-    fun createGame(
-        date: String, time: String, venue: String, players: String, cost: String, notes: String,
-        callback: (Boolean, String) -> Unit
-    ) {
-        val maxPlayers = players.toIntOrNull()
-        val costPerPlayer = cost.toIntOrNull()
-        when {
-            !Regex("\\d{4}-\\d{2}-\\d{2}").matches(date.trim()) -> callback(false, "Enter the date as YYYY-MM-DD")
-            time.isBlank() -> callback(false, "Pick a time")
-            venue.isBlank() -> callback(false, "Enter the venue")
-            maxPlayers == null || maxPlayers < 2 -> callback(false, "Players must be 2 or more")
-            costPerPlayer == null || costPerPlayer < 0 -> callback(false, "Enter a valid cost")
-            else -> gameRepo.createGame(
-                GameModel(date = date.trim(), time = time, venue = venue.trim(), maxPlayers = maxPlayers,
-                    costPerPlayer = costPerPlayer, notes = notes.trim()),
-                callback
-            )
+    // Creates a unique game id, tags the game with the organizer's uid and saves it.
+    override fun createGame(model: GameModel, callback: (Boolean, String) -> Unit) {
+        val id = ref.push().key ?: return callback(false, "Could not create game id")
+        val organizer = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+        ref.child(id).setValue(model.copy(id = id, organizerId = organizer)).addOnCompleteListener {
+            if (it.isSuccessful) callback(true, "Game created")
+            else callback(false, it.exception?.message ?: "Could not create game")
+        }
+    }
+
+    // Reads all games once and converts each child into a GameModel.
+    override fun getAllGames(callback: (Boolean, String, List<GameModel>) -> Unit) {
+        ref.get().addOnCompleteListener {
+            if (it.isSuccessful) {
+                val games = it.result.children.mapNotNull { child -> child.getValue(GameModel::class.java) }
+                callback(true, "Games loaded", games)
+            } else callback(false, it.exception?.message ?: "Could not load games", emptyList())
         }
     }
 }
