@@ -47,7 +47,11 @@ fun DashboardBody() {
         }
     }
     val context = LocalContext.current
-    DashboardContent(name, role) { context.startActivity(Intent(context, CreateGameActivity::class.java)) }
+    DashboardContent(
+        name, role,
+        onCreateGame = { context.startActivity(Intent(context, CreateGameActivity::class.java)) },
+        onOpenGames = { context.startActivity(Intent(context, GamesActivity::class.java)) }
+    )
 }
 
 private val Players = listOf("RT", "ST", "BK", "HD", "AN", "DP", "KR", "NB", "PR", "SN", "--", "--")
@@ -60,7 +64,7 @@ private val Activity = listOf(
 )
 
 @Composable
-fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}) {
+fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}, onOpenGames: () -> Unit = {}) {
     val canManage = role == "organizer" || role == "admin"
     val initials = name.split(" ").take(2).mapNotNull { it.firstOrNull() }.joinToString("").uppercase()
     Scaffold { padding ->
@@ -97,7 +101,7 @@ fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}) 
                 LinearProgressIndicator({ 0.83f }, Modifier.fillMaxWidth(), color = Gold, trackColor = Color.White.copy(0.25f))
                 Text("Rs. 150 per player", color = Gold, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({}, colors = ButtonDefaults.buttonColors(Color.White, PitchDeep)) { Text("View Game") }
+                    Button(onOpenGames, colors = ButtonDefaults.buttonColors(Color.White, PitchDeep)) { Text("View Game") }
                     if (canManage) OutlinedButton({}, border = androidx.compose.foundation.BorderStroke(1.dp, Color.White)) { Text("Edit Game", color = Color.White) }
                 }
             }
@@ -119,9 +123,9 @@ fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}) 
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(Color.White)) {
                 Column(Modifier.padding(16.dp), Arrangement.spacedBy(10.dp)) {
                     Text("Payment Health", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    PayRow("✓", PitchGreen, "Rs. 1,200 collected")
+                    PayRow("OK", PitchGreen, "Rs. 1,200 collected")
                     HorizontalDivider()
-                    PayRow("…", Gold, "Rs. 600 pending")
+                    PayRow("..", Gold, "Rs. 600 pending")
                     HorizontalDivider()
                     PayRow("!", Color(0xFFE53935), "Rs. 0 overdue")
                     if (canManage) Button({}, Modifier.fillMaxWidth()) { Text("Send Reminders") }
