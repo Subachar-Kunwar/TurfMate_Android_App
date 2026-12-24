@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -50,7 +51,8 @@ fun DashboardBody() {
     DashboardContent(
         name, role,
         onCreateGame = { context.startActivity(Intent(context, CreateGameActivity::class.java)) },
-        onOpenGames = { context.startActivity(Intent(context, GamesActivity::class.java)) }
+        onOpenGames = { context.startActivity(Intent(context, GamesActivity::class.java)) },
+        onOpenProfile = { context.startActivity(Intent(context, ProfileActivity::class.java)) }
     )
 }
 
@@ -64,7 +66,7 @@ private val Activity = listOf(
 )
 
 @Composable
-fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}, onOpenGames: () -> Unit = {}) {
+fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}, onOpenGames: () -> Unit = {}, onOpenProfile: () -> Unit = {}) {
     val canManage = role == "organizer" || role == "admin"
     val initials = name.split(" ").take(2).mapNotNull { it.firstOrNull() }.joinToString("").uppercase()
     Scaffold { padding ->
@@ -77,7 +79,7 @@ fun DashboardContent(name: String, role: String, onCreateGame: () -> Unit = {}, 
                     Text("Turf", color = PitchGreen, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Mate", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                 }
-                Circle(36, PitchGreen) { Text(initials.ifEmpty { "?" }, color = Color.White, fontWeight = FontWeight.Bold) }
+                Circle(36, PitchGreen, Modifier.clickable { onOpenProfile() }) { Text(initials.ifEmpty { "?" }, color = Color.White, fontWeight = FontWeight.Bold) }
             }
             Text("Hi, $name · ${role.replaceFirstChar { it.uppercase() }}", style = MaterialTheme.typography.titleMedium)
             if (canManage) Button(onCreateGame, Modifier.fillMaxWidth()) { Text("Create Game") }
