@@ -15,5 +15,6 @@
         <activity android:name=".view.DashboardActivity" />
         <activity android:name=".view.CreateGameActivity" />
         <activity android:name=".view.GamesActivity" />
+        <activity android:name=".view.ConfirmationActivity" />
     </application>
 </manifest>
