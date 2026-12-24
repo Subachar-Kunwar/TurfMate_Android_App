@@ -1,10 +1,12 @@
 package com.example.turfmate.view
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -44,12 +46,23 @@ fun GamesBody() {
             loading = false
         }
     }
-    GamesContent(games, loading) { (context as Activity).finish() }
+    // Opens the confirmation board of the tapped game, passing its details.
+    GamesContent(
+        games, loading,
+        onOpen = { g ->
+            context.startActivity(
+                Intent(context, ConfirmationActivity::class.java)
+                    .putExtra("gameId", g.id).putExtra("date", g.date).putExtra("time", g.time)
+                    .putExtra("venue", g.venue).putExtra("maxPlayers", g.maxPlayers)
+            )
+        },
+        onBack = { (context as Activity).finish() }
+    )
 }
 
 // Layout only: a title, a loading or empty message, or one card per game.
 @Composable
-fun GamesContent(games: List<GameModel>, loading: Boolean, onBack: () -> Unit) {
+fun GamesContent(games: List<GameModel>, loading: Boolean, onOpen: (GameModel) -> Unit, onBack: () -> Unit) {
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), Arrangement.spacedBy(12.dp)) {
             Text("Games", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -57,7 +70,7 @@ fun GamesContent(games: List<GameModel>, loading: Boolean, onBack: () -> Unit) {
                 loading -> CircularProgressIndicator()
                 games.isEmpty() -> Text("No games yet.")
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.weight(1f)) {
-                    items(games) { GameCard(it) }
+                    items(games) { GameCard(it, onOpen) }
                 }
             }
             OutlinedButton(onBack, Modifier.fillMaxWidth()) { Text("Back") }
@@ -67,8 +80,8 @@ fun GamesContent(games: List<GameModel>, loading: Boolean, onBack: () -> Unit) {
 
 // One game shown as a card with date, time, venue, player count and cost.
 @Composable
-private fun GameCard(game: GameModel) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(Color.White)) {
+private fun GameCard(game: GameModel, onOpen: (GameModel) -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable { onOpen(game) }, colors = CardDefaults.cardColors(Color.White)) {
         Column(Modifier.padding(16.dp), Arrangement.spacedBy(4.dp)) {
             Text("${game.date} at ${game.time}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(game.venue)
@@ -86,7 +99,7 @@ fun GamesPreview() {
             listOf(
                 GameModel(date = "2026-12-27", time = "7:00 AM", venue = "KickOff Futsal, Baluwatar", costPerPlayer = 150),
                 GameModel(date = "2026-12-20", time = "6:00 PM", venue = "Dhumbarahi Arena", maxPlayers = 10, costPerPlayer = 200, notes = "Bring bibs")
-            ), false, {}
+            ), false, {}, {}
         )
     }
 }
