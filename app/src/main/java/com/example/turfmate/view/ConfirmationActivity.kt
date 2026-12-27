@@ -1,6 +1,7 @@
 package com.example.turfmate.view
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -40,13 +41,14 @@ class ConfirmationActivity : ComponentActivity() {
         val gameId = intent.getStringExtra("gameId") ?: ""
         val summary = "${intent.getStringExtra("date")} at ${intent.getStringExtra("time")}, ${intent.getStringExtra("venue")}"
         val maxPlayers = intent.getIntExtra("maxPlayers", 12)
-        setContent { TurfMateTheme { ConfirmationBody(gameId, summary, maxPlayers) } }
+        val cost = intent.getIntExtra("cost", 0)
+        setContent { TurfMateTheme { ConfirmationBody(gameId, summary, maxPlayers, cost) } }
     }
 }
 
 // Loads replies and the current user's name, and saves a reply when IN or OUT is tapped.
 @Composable
-fun ConfirmationBody(gameId: String, summary: String, maxPlayers: Int) {
+fun ConfirmationBody(gameId: String, summary: String, maxPlayers: Int, cost: Int) {
     val viewModel = remember { ConfirmationViewModel(ConfirmationRepoImpl()) }
     val userViewModel = remember { UserViewModel(UserRepoImpl()) }
     val context = LocalContext.current
@@ -67,14 +69,19 @@ fun ConfirmationBody(gameId: String, summary: String, maxPlayers: Int) {
         if (!ok) Toast.makeText(context, message, Toast.LENGTH_SHORT).show() else refresh()
     }
 
-    ConfirmationContent(summary, maxPlayers, replies, uid, { reply("in") }, { reply("out") }) { (context as Activity).finish() }
+    ConfirmationContent(
+        summary, maxPlayers, replies, uid, { reply("in") }, { reply("out") },
+        // Opens the payments screen of this game.
+        onPayments = { context.startActivity(Intent(context, PaymentsActivity::class.java).putExtra("gameId", gameId).putExtra("cost", cost)) },
+        onBack = { (context as Activity).finish() }
+    )
 }
 
 // Layout only: game summary, progress, IN and OUT buttons, and the list of replies.
 @Composable
 fun ConfirmationContent(
     summary: String, maxPlayers: Int, replies: List<ConfirmationModel>, myUid: String,
-    onIn: () -> Unit, onOut: () -> Unit, onBack: () -> Unit
+    onIn: () -> Unit, onOut: () -> Unit, onPayments: () -> Unit, onBack: () -> Unit
 ) {
     val confirmed = replies.count { it.status == "in" }
     val spotsLeft = (maxPlayers - confirmed).coerceAtLeast(0)
@@ -94,6 +101,7 @@ fun ConfirmationContent(
                 Button(onIn, Modifier.weight(1f)) { Text("I am IN") }
                 OutlinedButton(onOut, Modifier.weight(1f)) { Text("I am OUT") }
             }
+            OutlinedButton(onPayments, Modifier.fillMaxWidth()) { Text("Payments") }
             replies.forEach { r ->
                 val isIn = r.status == "in"
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -117,7 +125,7 @@ fun ConfirmationPreview() {
         ConfirmationContent(
             "2026-12-27 at 7:00 AM, KickOff Futsal", 12,
             listOf(ConfirmationModel("1", "Ramesh", "in"), ConfirmationModel("2", "Suresh", "in"), ConfirmationModel("3", "Ram", "out")),
-            "1", {}, {}, {}
+            "1", {}, {}, {}, {}
         )
     }
 }
