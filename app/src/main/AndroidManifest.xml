@@ -17,5 +17,6 @@
         <activity android:name=".view.GamesActivity" />
         <activity android:name=".view.ConfirmationActivity" />
         <activity android:name=".view.ProfileActivity" />
+        <activity android:name=".view.PaymentsActivity" />
     </application>
 </manifest>
