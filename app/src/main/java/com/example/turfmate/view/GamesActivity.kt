@@ -53,7 +53,7 @@ fun GamesBody() {
             context.startActivity(
                 Intent(context, ConfirmationActivity::class.java)
                     .putExtra("gameId", g.id).putExtra("date", g.date).putExtra("time", g.time)
-                    .putExtra("venue", g.venue).putExtra("maxPlayers", g.maxPlayers)
+                    .putExtra("venue", g.venue).putExtra("maxPlayers", g.maxPlayers).putExtra("cost", g.costPerPlayer)
             )
         },
         onBack = { (context as Activity).finish() }
